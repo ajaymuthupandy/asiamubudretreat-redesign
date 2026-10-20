@@ -1,0 +1,6 @@
+# Not needed to build or serve the site — keep them out of Vercel uploads.
+assets-source/
+audit/
+dogfood-output/
+scripts/
+*.md

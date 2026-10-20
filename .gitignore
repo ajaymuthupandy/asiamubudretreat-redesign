@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local-only: original/unused images and audit evidence
+/assets-source/
+/audit/screenshots/
+/audit/*.json
+/audit/probe.js
+/audit/after/

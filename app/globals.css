@@ -1,26 +1,148 @@
 @import "tailwindcss";
 
+@theme {
+  --color-gold: #d5a148;
+  --color-gold-deep: #b8862f;
+  --color-plum: #823d6f;
+  --color-plum-deep: #83276b;
+  --color-blush: #f7cbe9;
+  --color-taupe: #6b675f; /* 4.9:1+ on paper/cream (was #7f7c76, 3.9:1) */
+  --color-stone: #e2e1df;
+  --color-paper: #f9f6f0;
+  --color-cream: #f4efe5;
+  --color-sage: #b9bfa6;
+  --color-ink: #161513;
+  --color-leaf: #1f7a47;
+  /* Gold for small text: the button gold is too light to read (3:1), this one passes 4.5:1 */
+  --color-gold-ink: #8a6421;
+  --color-gold-pale: #e8c27e; /* gold text on plum */
+
+  /* One family everywhere: the wordmark's Brygada 1918. Tailwind's sans/serif defaults (used by
+     preflight for html, inputs and buttons) point at it too, so nothing falls back to another face. */
+  --font-brand: var(--font-brygada), "Brygada 1918", Georgia, serif;
+  --font-sans: var(--font-brand);
+  --font-serif: var(--font-brand);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --header-h: 76px;
+  --section-y: clamp(40px, 5vw, 56px);
+  /* One screen below the fixed header — every desktop section is sized to exactly this */
+  --screen: calc(100svh - var(--header-h));
+  --gutter: clamp(16px, 2.5vw, 32px);
+  --wrap-max: 1520px;
+}
+@media (min-width: 1024px) { :root { --header-h: 92px; } }
+
+html {
+  scroll-behavior: smooth;
+  /* Keep the scrollbar's space reserved so locking scroll (gallery viewer, mobile menu) doesn't shift the page sideways */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .pillar-to, .rise { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-brand);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  overflow-x: clip;
 }
+
+/* Element defaults live in the base layer and shared classes in the components layer, so any
+   Tailwind utility (hidden, sm:inline-flex, leading-*, bg-*) can still override them. Unlayered
+   rules would beat every utility — that is what kept the header button visible on phones. */
+@layer base {
+  h1, h2, h3 { line-height: 1.08; text-wrap: balance; }
+
+  /* Form controls don't inherit type by default in every browser */
+  input, select, textarea, button { font: inherit; letter-spacing: inherit; }
+
+  ::selection { background: var(--color-plum-deep); color: #fff; }
+
+  section[id] { scroll-margin-top: var(--header-h); }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: var(--wrap-max); margin-inline: auto; padding-inline: var(--gutter); }
+  .section { position: relative; padding-block: var(--section-y); }
+
+  /* Desktop: a section fills one screen below the header, content centred, so a nav jump
+     lands on the whole section with nothing hidden under the header and no empty band. */
+  @media (min-width: 1024px) {
+    .screen {
+      min-height: var(--screen);
+      display: flex; flex-direction: column; justify-content: center;
+      padding-block: clamp(24px, 4.5svh, 48px);
+    }
+  }
+
+  /* Photo frame: plain rectangle, barely-softened corners. It is always the positioning
+     context for its <Image fill>, so a fill image can never escape into another section. */
+  .photo { position: relative; overflow: hidden; border-radius: 14px; background: var(--color-stone); }
+  .photo > img { object-fit: cover; }
+
+  .brick { background-color: var(--color-cream); }
+
+  /* Section title: big serif, followed by a .kicker line */
+  .title { font-size: clamp(2.25rem, min(4.5vw, 7.5svh), 3.75rem); font-weight: 600; letter-spacing: -.01em; }
+
+  /* Small label above addresses, roles and captions, in gold */
+  .eyebrow { font: 500 .9375rem/1.4 var(--font-brand); color: var(--color-gold-ink); }
+
+  /* Wide-tracked gold line under a title, as "UBUD RETREAT CENTRE" sits under the hero name */
+  .kicker { display: block; font: 500 clamp(.8125rem,1.2vw,.9375rem)/1.4 var(--font-brand); letter-spacing: .24em; text-transform: uppercase; color: var(--color-gold-ink); }
+
+  /* Invisible 44px tap area around small text links, without changing how they look or sit */
+  .hit { position: relative; }
+  .hit::before { content: ""; position: absolute; inset: -12px -6px; }
+
+  /* Hairline between two sections that share nearly the same background */
+  .seam { border-top: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent); }
+
+  /* Line-art botanicals drawn into the page margins */
+  .botanical { position: absolute; pointer-events: none; color: var(--color-sage); z-index: 0; }
+
+  /* Buttons — gold fill with ink text, as on the original */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 52px; padding: 0 1.9rem;
+    font: 600 1rem/1 var(--font-brand); letter-spacing: .02em;
+    border: 1px solid var(--color-gold); border-radius: 999px;
+    transition: background-color .25s, color .25s, border-color .25s, transform .25s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-gold { background: var(--color-gold); color: var(--color-ink); }
+  .btn-gold:hover { background: var(--color-gold-deep); border-color: var(--color-gold-deep); }
+  .btn-ghost { background: transparent; color: var(--color-plum-deep); border-color: var(--color-plum-deep); }
+  .btn-ghost:hover { background: var(--color-plum-deep); color: #fff; border-color: var(--color-plum-deep); }
+  .btn-light { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+  .btn-light:hover { background: #fff; color: var(--color-ink); }
+}
+
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+
+/* Sound → Silence: first word recedes, second settles in */
+@keyframes recede { to { text-decoration-color: currentColor; } }
+@keyframes settle { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.pillar-from {
+  text-decoration: line-through; text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  animation: recede 1.2s ease forwards; animation-delay: var(--d, .4s);
+}
+.pillar-to { display: inline-block; opacity: 0; animation: settle 1s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--d, .4s) + .7s); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0s); }
+
+dialog::backdrop { background: rgba(22, 21, 19, .92); }
